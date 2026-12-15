@@ -1,0 +1,41 @@
+# Rust build output
+/target/
+**/*.rs.bk
+
+# Release packages and local binaries
+/release/
+/dist/
+*.zip
+*.exe
+*.msi
+*.pdb
+*.ilk
+*.exp
+*.lib
+
+# Local settings, caches and probe output
+config.json
+*.local
+*.log
+.cargo/
+ambient-pomodoro-probe/
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets and signing material
+*.pfx
+*.p12
+*.key
+*.pem
+.env
+.env.*
+
+# Tooling folders
+.cloud-attachments/
+.freebuff/
