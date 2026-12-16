@@ -23,9 +23,9 @@ impl Session {
 
     pub fn label(self) -> &'static str {
         match self {
-            Session::Work => "Focus",
-            Session::ShortBreak => "Short Break",
-            Session::LongBreak => "Long Break",
+            Session::Work => "专注",
+            Session::ShortBreak => "短休息",
+            Session::LongBreak => "长休息",
         }
     }
 }
@@ -410,10 +410,10 @@ impl Clock {
         }
         if self.toasts.load(Ordering::Relaxed) {
             let (title, body) = match event {
-                TimerEvent::WorkStarted => ("Focus started", "Your focus session is running."),
-                TimerEvent::WorkEnded => ("Focus session complete", "Nice work. Take the break."),
-                TimerEvent::BreakStarted => ("Break started", "Step away for a moment."),
-                TimerEvent::BreakEnded => ("Break over", "Ready for the next focus session."),
+                TimerEvent::WorkStarted => ("专注已开始", "计时已开始，专心做眼前的事吧。"),
+                TimerEvent::WorkEnded => ("专注完成", "辛苦了，休息一下吧。"),
+                TimerEvent::BreakStarted => ("休息已开始", "起身活动一下吧。"),
+                TimerEvent::BreakEnded => ("休息结束", "准备开始下一轮专注吧。"),
             };
             crate::platform::notify::toast(title, body);
         }

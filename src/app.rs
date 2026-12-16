@@ -86,10 +86,10 @@ struct Preview {
 
 fn banner_for(event: TimerEvent) -> &'static str {
     match event {
-        TimerEvent::WorkStarted => "Focus started",
-        TimerEvent::WorkEnded => "Focus complete",
-        TimerEvent::BreakStarted => "Break started",
-        TimerEvent::BreakEnded => "Break over",
+        TimerEvent::WorkStarted => "专注已开始",
+        TimerEvent::WorkEnded => "专注完成",
+        TimerEvent::BreakStarted => "休息已开始",
+        TimerEvent::BreakEnded => "休息结束",
     }
 }
 
@@ -398,7 +398,7 @@ impl App {
         self.clock.reset();
         self.pin_expanded = false;
         self.banner = Some((
-            "Stopped".to_string(),
+            "已停止".to_string(),
             Instant::now() + Duration::from_secs(2),
         ));
         self.set_compact(ctx, false);
@@ -428,19 +428,19 @@ impl App {
         let state = self.clock.snapshot();
         let completed = !state.running && state.remaining <= 0.01;
         let toggle_label = if state.running {
-            "Pause"
+            "暂停"
         } else if completed {
-            "Start Next Session"
+            "开始下一阶段"
         } else {
-            "Resume"
+            "继续"
         };
         let items: [(u32, &str); 6] = [
             (1, toggle_label),
-            (2, "Stop Timer"),
-            (3, "Show Full Controls"),
+            (2, "停止计时"),
+            (3, "展开计时器"),
             (0, ""),
-            (4, "Settings"),
-            (5, "Exit Application"),
+            (4, "设置"),
+            (5, "退出应用"),
         ];
         let Some(choice) = win::context_menu(self.main_hwnd, &items) else {
             return;
@@ -492,7 +492,7 @@ impl App {
     fn reset_timer(&mut self, ctx: &egui::Context) {
         self.clock.with(|timer| timer.reset());
         self.banner = Some((
-            "Session reset".to_string(),
+            "计时已重置".to_string(),
             Instant::now() + Duration::from_secs(2),
         ));
         self.after_timer_change(ctx);
@@ -506,7 +506,7 @@ impl App {
         }
         let session = self.clock.snapshot().session;
         self.banner = Some((
-            format!("Skipped to {}", session.label()),
+            format!("已跳到{}", session.label()),
             Instant::now() + Duration::from_secs(3),
         ));
         self.after_timer_change(ctx);
@@ -771,8 +771,8 @@ impl App {
             self.data.hint_tray_shown = true;
             self.mark_dirty();
             notify::toast(
-                "Still running",
-                "Ambient Pomodoro is in the system tray. Right-click the icon for controls.",
+                "仍在后台运行",
+                "Ambient Pomodoro 已收起到系统托盘。右键单击托盘图标即可打开菜单。",
             );
         }
     }
@@ -788,11 +788,11 @@ impl App {
             Some((text, _)) => text.clone(),
             None => {
                 if state.running {
-                    "In progress".to_string()
+                    "计时中".to_string()
                 } else if state.fresh {
-                    "Ready to start".to_string()
+                    "准备就绪".to_string()
                 } else {
-                    "Paused".to_string()
+                    "已暂停".to_string()
                 }
             }
         };
@@ -808,6 +808,15 @@ impl App {
             time: format_time(state.remaining),
             progress: state.progress,
             running: state.running,
+            toggle_tip: if state.running {
+                "暂停计时"
+            } else if state.remaining <= 0.0 {
+                "开始下一阶段"
+            } else if state.fresh {
+                "开始计时"
+            } else {
+                "继续计时"
+            },
             ambience_playing: self.data.audio.playing || self.preview.is_some(),
             status: &status,
         };
@@ -831,11 +840,11 @@ impl App {
     fn render_settings(&mut self, ctx: &egui::Context) {
         let audio_status = match &self.audio {
             Some(audio) => audio.status(),
-            None => "Audio engine unavailable".to_string(),
+            None => "音频引擎不可用".to_string(),
         };
         let config_path = config::config_path().display().to_string();
         let builder = egui::ViewportBuilder::default()
-            .with_title("Ambient Pomodoro Settings")
+            .with_title("Ambient Pomodoro 设置")
             .with_inner_size([settings::SETTINGS_W, settings::SETTINGS_H])
             .with_min_inner_size([settings::SETTINGS_W, settings::SETTINGS_H])
             .with_decorations(false)
@@ -903,7 +912,7 @@ impl App {
             return;
         }
         if self.settings_hwnd == 0 {
-            match win::find_window("Ambient Pomodoro Settings") {
+            match win::find_window("Ambient Pomodoro 设置") {
                 Some(hwnd) => self.settings_hwnd = hwnd,
                 None => return,
             }

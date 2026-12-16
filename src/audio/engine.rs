@@ -14,7 +14,7 @@ use super::dsp::{BrownNoise, LightRain, NoteKind, Voice};
 use super::sample::{rain_on_leaves, SampleLoop};
 
 pub const TRACKS: usize = 3;
-pub const TRACK_NAMES: [&str; TRACKS] = ["Light Rain", "Rain on Leaves", "Brown Noise"];
+pub const TRACK_NAMES: [&str; TRACKS] = ["小雨", "雨落树叶", "棕噪声"];
 
 #[derive(Clone, Copy, Debug)]
 enum Command {
@@ -302,7 +302,7 @@ impl AudioEngine {
                 engine.error = Some(err);
             }
             Err(_) => {
-                engine.error = Some("The audio device did not start in time.".into());
+                engine.error = Some("音频设备启动超时。".into());
             }
         }
         engine
@@ -351,13 +351,11 @@ fn build_stream(
     let host = cpal::default_host();
     let device = host
         .default_output_device()
-        .ok_or_else(|| "No audio output device was found.".to_string())?;
-    let name = device
-        .name()
-        .unwrap_or_else(|_| "Default output".to_string());
+        .ok_or_else(|| "未找到音频输出设备。".to_string())?;
+    let name = device.name().unwrap_or_else(|_| "默认输出设备".to_string());
     let supported = device
         .default_output_config()
-        .map_err(|e| format!("No usable output format: {e}"))?;
+        .map_err(|e| format!("没有可用的输出格式：{e}"))?;
     let sample_format = supported.sample_format();
     let config: cpal::StreamConfig = supported.config();
     let sr = config.sample_rate.0;
@@ -384,7 +382,7 @@ fn build_stream(
                     err_fn,
                     None,
                 )
-                .map_err(|e| format!("Cannot open the output stream: {e}"))?
+                .map_err(|e| format!("无法打开音频输出流：{e}"))?
         }
         cpal::SampleFormat::I16 => {
             let shared = Arc::clone(&shared);
@@ -405,7 +403,7 @@ fn build_stream(
                     err_fn,
                     None,
                 )
-                .map_err(|e| format!("Cannot open the output stream: {e}"))?
+                .map_err(|e| format!("无法打开音频输出流：{e}"))?
         }
         cpal::SampleFormat::U16 => {
             let shared = Arc::clone(&shared);
@@ -427,9 +425,9 @@ fn build_stream(
                     err_fn,
                     None,
                 )
-                .map_err(|e| format!("Cannot open the output stream: {e}"))?
+                .map_err(|e| format!("无法打开音频输出流：{e}"))?
         }
-        other => return Err(format!("Unsupported sample format: {other:?}")),
+        other => return Err(format!("不支持的采样格式：{other:?}")),
     };
 
     Ok((stream, sr, name))

@@ -184,19 +184,19 @@ unsafe fn show_menu(hwnd: HWND, shared: &TrayShared) {
         menu,
         MF_STRING,
         MENU_SHOW,
-        PCWSTR(wide("Show Timer").as_ptr()),
+        PCWSTR(wide("显示计时器").as_ptr()),
     );
     let _ = AppendMenuW(
         menu,
         MF_STRING,
         MENU_SETTINGS,
-        PCWSTR(wide("Open Settings").as_ptr()),
+        PCWSTR(wide("打开设置").as_ptr()),
     );
     let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
     let toggle = if running {
-        "Pause Timer"
+        "暂停计时"
     } else {
-        "Start Timer"
+        "开始计时"
     };
     let toggle_wide = wide(toggle);
     let _ = AppendMenuW(menu, MF_STRING, MENU_TOGGLE, PCWSTR(toggle_wide.as_ptr()));
@@ -204,10 +204,10 @@ unsafe fn show_menu(hwnd: HWND, shared: &TrayShared) {
         menu,
         MF_STRING,
         MENU_RESET,
-        PCWSTR(wide("Reset Session").as_ptr()),
+        PCWSTR(wide("重置当前计时").as_ptr()),
     );
     let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
-    let _ = AppendMenuW(menu, MF_STRING, MENU_QUIT, PCWSTR(wide("Exit").as_ptr()));
+    let _ = AppendMenuW(menu, MF_STRING, MENU_QUIT, PCWSTR(wide("退出").as_ptr()));
 
     let mut point = windows::Win32::Foundation::POINT::default();
     let _ = GetCursorPos(&mut point);

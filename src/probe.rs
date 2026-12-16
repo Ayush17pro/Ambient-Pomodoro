@@ -130,7 +130,7 @@ pub fn run_audio() {
 
     println!(
         "toast delivered: {}",
-        crate::platform::notify::toast("Ambient Pomodoro", "Native notifications are working.")
+        crate::platform::notify::toast("Ambient Pomodoro", "Windows 桌面通知正常。")
     );
 }
 

@@ -42,12 +42,12 @@ const AMBIENCE_ICON_GAP: f32 = 11.0;
 const GROUP_RADIUS: u8 = 12;
 
 const SECTIONS: [(&str, Icon); 6] = [
-    ("Timer", Icon::Clock),
-    ("Sounds", Icon::Bell),
-    ("Ambience", Icon::Speaker),
-    ("Appearance", Icon::Sun),
-    ("Display", Icon::Monitor),
-    ("About", Icon::Info),
+    ("计时器", Icon::Clock),
+    ("提示音", Icon::Bell),
+    ("环境音", Icon::Speaker),
+    ("外观", Icon::Sun),
+    ("显示", Icon::Monitor),
+    ("关于", Icon::Info),
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -197,14 +197,14 @@ pub fn show(ctx: &egui::Context, m: &mut Model) -> Vec<Action> {
             ui.painter().text(
                 pos2(sidebar.left() + 22.0, card.bottom() - 34.0),
                 egui::Align2::LEFT_CENTER,
-                format!("Version {}", version_label()),
+                format!("版本 {}", version_label()),
                 font_regular(10.0),
                 p.text_faint,
             );
             ui.painter().text(
                 pos2(sidebar.left() + 22.0, card.bottom() - 20.0),
                 egui::Align2::LEFT_CENTER,
-                "Local only · no network",
+                "仅在本地运行 · 无需联网",
                 font_regular(9.5),
                 p.text_faint.gamma_multiply(0.8),
             );
@@ -216,7 +216,7 @@ pub fn show(ctx: &egui::Context, m: &mut Model) -> Vec<Action> {
             );
             let close = ui
                 .interact(close_rect, ui.id().with("close"), Sense::click())
-                .on_hover_text("Close");
+                .on_hover_text("关闭");
             if close.hovered() {
                 ui.painter().rect_filled(close_rect, 8.0, p.surface_hi);
                 ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
@@ -328,26 +328,26 @@ fn value(ui: &mut Ui, text: String, p: &Palette) {
 
 fn timer_section(ui: &mut Ui, m: &mut Model) {
     let p = m.palette;
-    group(ui, p, Some("SESSION LENGTHS"), |ui| {
-        row(ui, p, "Work session", |ui| {
-            if stepper(ui, &mut m.data.timer.work_minutes, 1, 180, "min", p).changed() {
+    group(ui, p, Some("计时时长"), |ui| {
+        row(ui, p, "专注", |ui| {
+            if stepper(ui, &mut m.data.timer.work_minutes, 1, 180, "分钟", p).changed() {
                 m.changed = true;
             }
         });
-        row(ui, p, "Short break", |ui| {
-            if stepper(ui, &mut m.data.timer.short_break_minutes, 1, 60, "min", p).changed() {
+        row(ui, p, "短休息", |ui| {
+            if stepper(ui, &mut m.data.timer.short_break_minutes, 1, 60, "分钟", p).changed() {
                 m.changed = true;
             }
         });
-        row(ui, p, "Long break", |ui| {
-            if stepper(ui, &mut m.data.timer.long_break_minutes, 1, 120, "min", p).changed() {
+        row(ui, p, "长休息", |ui| {
+            if stepper(ui, &mut m.data.timer.long_break_minutes, 1, 120, "分钟", p).changed() {
                 m.changed = true;
             }
         });
     });
 
-    group(ui, p, Some("CYCLE"), |ui| {
-        row(ui, p, "Long break", |ui| {
+    group(ui, p, Some("循环"), |ui| {
+        row(ui, p, "长休息", |ui| {
             if toggle(ui, &mut m.data.timer.long_break_enabled, p, p.control).changed() {
                 m.changed = true;
             }
@@ -358,13 +358,13 @@ fn timer_section(ui: &mut Ui, m: &mut Model) {
                 ui.set_opacity(0.38);
             }
             ui.add_enabled_ui(enabled, |ui| {
-                row(ui, p, "Sessions before long break", |ui| {
+                row(ui, p, "长休息前的专注次数", |ui| {
                     if stepper(
                         ui,
                         &mut m.data.timer.sessions_before_long_break,
                         1,
                         12,
-                        "×",
+                        "次",
                         p,
                     )
                     .changed()
@@ -376,13 +376,13 @@ fn timer_section(ui: &mut Ui, m: &mut Model) {
         });
     });
 
-    group(ui, p, Some("AUTOMATIC TRANSITIONS"), |ui| {
-        row(ui, p, "Auto-start break", |ui| {
+    group(ui, p, Some("自动切换"), |ui| {
+        row(ui, p, "自动开始休息", |ui| {
             if toggle(ui, &mut m.data.timer.auto_start_break, p, p.control).changed() {
                 m.changed = true;
             }
         });
-        row(ui, p, "Auto-start work", |ui| {
+        row(ui, p, "自动开始专注", |ui| {
             if toggle(ui, &mut m.data.timer.auto_start_work, p, p.control).changed() {
                 m.changed = true;
             }
@@ -392,13 +392,13 @@ fn timer_section(ui: &mut Ui, m: &mut Model) {
 
 fn sounds_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
     let p = m.palette;
-    group(ui, p, Some("NOTIFICATIONS"), |ui| {
-        row(ui, p, "Notification sounds", |ui| {
+    group(ui, p, Some("通知"), |ui| {
+        row(ui, p, "启用提示音", |ui| {
             if toggle(ui, &mut m.data.notification.master_enabled, p, p.control).changed() {
                 m.changed = true;
             }
         });
-        row(ui, p, "Volume", |ui| {
+        row(ui, p, "音量", |ui| {
             if slider(ui, &mut m.data.notification.volume, 150.0, p, p.control).changed() {
                 m.changed = true;
             }
@@ -408,7 +408,7 @@ fn sounds_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
                 p,
             );
         });
-        row(ui, p, "Windows notifications", |ui| {
+        row(ui, p, "Windows 桌面通知", |ui| {
             if toggle(ui, &mut m.data.notification.desktop_toasts, p, p.control).changed() {
                 m.changed = true;
             }
@@ -416,12 +416,12 @@ fn sounds_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
     });
 
     let events: [(NoteKind, &str); 4] = [
-        (NoteKind::WorkStart, "Work starts"),
-        (NoteKind::WorkEnd, "Work ends"),
-        (NoteKind::BreakStart, "Break starts"),
-        (NoteKind::BreakEnd, "Break ends"),
+        (NoteKind::WorkStart, "专注开始"),
+        (NoteKind::WorkEnd, "专注结束"),
+        (NoteKind::BreakStart, "休息开始"),
+        (NoteKind::BreakEnd, "休息结束"),
     ];
-    group(ui, p, Some("EVENT SOUNDS"), |ui| {
+    group(ui, p, Some("各阶段提示音"), |ui| {
         for (kind, title) in events.iter() {
             let flag = match kind {
                 NoteKind::WorkStart => &mut m.data.notification.work_start,
@@ -435,7 +435,7 @@ fn sounds_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
                 }
                 ui.add_space(4.0);
                 if icon_button(ui, Icon::Play, 28.0, p, p.text_faint)
-                    .on_hover_text("Preview this sound")
+                    .on_hover_text("试听提示音")
                     .clicked()
                 {
                     actions.push(Action::PreviewNote(*kind));
@@ -449,7 +449,7 @@ fn ambience_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
     let p = m.palette;
     let playing = m.data.audio.playing;
 
-    group(ui, p, Some("MIX"), |ui| {
+    group(ui, p, Some("混音"), |ui| {
         ui.add_space(7.0);
         ui.horizontal(|ui| {
             if icon_button(
@@ -460,9 +460,9 @@ fn ambience_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
                 p.text,
             )
             .on_hover_text(if playing {
-                "Pause ambience"
+                "暂停环境音"
             } else {
-                "Play ambience"
+                "播放环境音"
             })
             .clicked()
             {
@@ -470,7 +470,7 @@ fn ambience_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
             }
             ui.add_space(6.0);
             ui.label(
-                RichText::new(if playing { "Playing" } else { "Paused" })
+                RichText::new(if playing { "播放中" } else { "已暂停" })
                     .font(font_medium(12.5))
                     .color(p.text),
             );
@@ -484,7 +484,7 @@ fn ambience_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
                     m.changed = true;
                 }
                 ui.label(
-                    RichText::new("Master")
+                    RichText::new("总音量")
                         .font(font_regular(11.5))
                         .color(p.text_dim),
                 );
@@ -493,7 +493,7 @@ fn ambience_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
         ui.add_space(7.0);
     });
 
-    group(ui, p, Some("LAYERS"), |ui| {
+    group(ui, p, Some("音轨"), |ui| {
         for i in 0..TRACK_COUNT {
             let track = &mut m.data.audio.tracks[i];
             let text_w = (ui.available_width() - 244.0).max(180.0);
@@ -547,7 +547,7 @@ fn ambience_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
                         m.changed = true;
                     }
                     if icon_button(ui, Icon::Play, 26.0, p, p.text_faint)
-                        .on_hover_text("Preview this layer for 8 seconds")
+                        .on_hover_text("试听此音轨 8 秒")
                         .clicked()
                     {
                         actions.push(Action::PreviewTrack(i));
@@ -560,7 +560,7 @@ fn ambience_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
 
     ui.horizontal(|ui| {
         ui.label(
-            RichText::new("Audio output")
+            RichText::new("音频输出")
                 .font(font_semibold(10.0))
                 .color(p.text_faint),
         );
@@ -580,9 +580,10 @@ fn appearance_section(ui: &mut Ui, m: &mut Model) {
         ThemeMode::Dark => 1,
         ThemeMode::Light => 2,
     };
-    group(ui, p, Some("THEME"), |ui| {
-        row(ui, p, "Theme", |ui| {
-            if segmented(ui, &["System", "Dark", "Light"], &mut selected, 224.0, p).changed() {
+    group(ui, p, Some("主题"), |ui| {
+        row(ui, p, "主题", |ui| {
+            if segmented(ui, &["跟随系统", "深色", "浅色"], &mut selected, 224.0, p).changed()
+            {
                 m.data.theme = match selected {
                     1 => ThemeMode::Dark,
                     2 => ThemeMode::Light,
@@ -596,33 +597,37 @@ fn appearance_section(ui: &mut Ui, m: &mut Model) {
 
 fn display_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
     let p = m.palette;
-    group(ui, p, Some("WINDOW"), |ui| {
-        row(ui, p, "Always on top", |ui| {
+    group(ui, p, Some("窗口"), |ui| {
+        row(ui, p, "窗口置顶", |ui| {
             if toggle(ui, &mut m.data.display.always_on_top, p, p.control).changed() {
                 m.changed = true;
             }
         });
-        row(ui, p, "Close to system tray", |ui| {
+        row(ui, p, "关闭时最小化到系统托盘", |ui| {
             if toggle(ui, &mut m.data.display.close_to_tray, p, p.control).changed() {
                 m.changed = true;
             }
         });
     });
 
-    group(ui, p, Some("MONITOR"), |ui| {
+    group(ui, p, Some("显示器"), |ui| {
         let mut options: Vec<(Option<String>, String)> =
-            vec![(None, "Automatic · primary monitor".to_string())];
+            vec![(None, "自动 · 主显示器".to_string())];
         for (index, monitor) in m.monitors.iter().enumerate() {
             let scale = if monitor.dpi != 96 {
                 format!(" · {}%", (monitor.scale() * 100.0).round() as i32)
             } else {
                 String::new()
             };
-            let primary = if monitor.primary { " · Primary" } else { "" };
+            let primary = if monitor.primary {
+                " · 主显示器"
+            } else {
+                ""
+            };
             options.push((
                 Some(monitor.name.clone()),
                 format!(
-                    "Monitor {} · {}×{}{}{}",
+                    "显示器 {} · {}×{}{}{}",
                     index + 1,
                     monitor.width(),
                     monitor.height(),
@@ -663,19 +668,23 @@ fn display_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
         ui.add_space(4.0);
     });
 
-    group(ui, p, Some("POSITION"), |ui| {
-        row(ui, p, "Edge spacing", |ui| {
+    group(ui, p, Some("位置"), |ui| {
+        row(ui, p, "边缘间距", |ui| {
             if slider(ui, &mut m.data.display.edge_margin, 150.0, p, p.control).changed() {
                 m.changed = true;
             }
-            value(ui, format!("{} px", m.data.display.edge_margin.round()), p);
+            value(
+                ui,
+                format!("{} 像素", m.data.display.edge_margin.round()),
+                p,
+            );
         });
         ui.add_space(7.0);
         ui.horizontal(|ui| {
             let resp = ui
                 .add(
                     egui::Button::new(
-                        RichText::new("Restore default position")
+                        RichText::new("恢复默认位置")
                             .font(font_medium(11.5))
                             .color(p.text),
                     )
@@ -684,7 +693,7 @@ fn display_section(ui: &mut Ui, m: &mut Model, actions: &mut Vec<Action>) {
                     .rounding(8.0)
                     .min_size(vec2(0.0, 28.0)),
                 )
-                .on_hover_text("Return to the bottom-right of the work area");
+                .on_hover_text("移回工作区右下角");
             if resp.hovered() {
                 ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
             }
@@ -707,14 +716,14 @@ fn about_section(ui: &mut Ui, m: &mut Model) {
     );
     ui.add_space(4.0);
     ui.label(
-        RichText::new("Local only · no accounts · no network calls")
+        RichText::new("仅在本地运行 · 无需账号 · 无需联网")
             .font(font_regular(10.8))
             .color(p.text_faint),
     );
     ui.add_space(18.0);
 
-    group(ui, p, Some("DETAILS"), |ui| {
-        row(ui, p, "Version", |ui| {
+    group(ui, p, Some("应用信息"), |ui| {
+        row(ui, p, "版本", |ui| {
             let label = ui.add(
                 egui::Label::new(
                     RichText::new(version_label())
@@ -727,7 +736,7 @@ fn about_section(ui: &mut Ui, m: &mut Model) {
                 m.egg.click(now);
             }
         });
-        row(ui, p, "Licence", |ui| {
+        row(ui, p, "许可证", |ui| {
             ui.label(
                 RichText::new("MIT")
                     .font(font_regular(11.5))
@@ -735,7 +744,7 @@ fn about_section(ui: &mut Ui, m: &mut Model) {
             );
         });
         if let Some(url) = repository() {
-            row(ui, p, "Source code", |ui| {
+            row(ui, p, "源代码", |ui| {
                 let resp = ui
                     .horizontal(|ui| {
                         let (icon, _) = ui.allocate_exact_size(vec2(15.0, 15.0), Sense::hover());
@@ -743,7 +752,7 @@ fn about_section(ui: &mut Ui, m: &mut Model) {
                         ui.add_space(6.0);
                         ui.add(
                             egui::Label::new(
-                                RichText::new("View source on GitHub")
+                                RichText::new("在 GitHub 上查看源码")
                                     .font(font_regular(11.5))
                                     .color(p.text),
                             )
@@ -759,7 +768,7 @@ fn about_section(ui: &mut Ui, m: &mut Model) {
                 }
             });
         } else {
-            row(ui, p, "Configuration file", |ui| {
+            row(ui, p, "配置文件", |ui| {
                 ui.label(
                     RichText::new(short_path(m.config_path))
                         .font(egui::FontId::monospace(10.0))
@@ -784,7 +793,7 @@ fn about_section(ui: &mut Ui, m: &mut Model) {
             );
             ui.add_space(4.0);
             ui.label(
-                RichText::new("Keep the spark alive.")
+                RichText::new("愿心中的火花永不熄灭。")
                     .font(font_regular(10.5))
                     .color(p.text_faint.gamma_multiply(alpha as f32 / 255.0)),
             );
@@ -794,7 +803,7 @@ fn about_section(ui: &mut Ui, m: &mut Model) {
 
     ui.label(
         RichText::new(
-            "Rain on Leaves by Gravity Sound, CC BY 4.0. Other sounds generated here, MIT. Inter typeface, SIL Open Font License.",
+            "原作者：Ayush17pro。\n《Rain on Leaves》由 Gravity Sound 创作，采用 CC BY 4.0 许可。其他声音由本应用生成，采用 MIT 许可。Inter 字体采用 SIL Open Font License。",
         )
         .font(font_regular(10.8))
         .color(p.text_faint),

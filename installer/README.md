@@ -8,7 +8,7 @@ Output: `release/installer/Ambient-Pomodoro-Setup-1.0.0-x64.exe`
 
 - Installs for the current user only, in `%LOCALAPPDATA%\Programs\Ambient Pomodoro`.
   No administrator rights, no system folders, no services, no startup entry.
-- Copies `ambient-pomodoro.exe`, `LICENSE.txt` and `ASSET_LICENSES.md`.
+- Copies `ambient-pomodoro.exe`, `LICENSE.txt`, `ASSET_LICENSES.md` and `ChineseSimplified.LICENSE.txt`.
 - Adds a Start Menu shortcut. Adds a desktop shortcut only if the user ticks
   the box on the Shortcuts page.
 - Registers the app in Settings → Apps → Installed apps, with version 1.0,
@@ -25,10 +25,13 @@ to copy and no paths that depend on the working directory.
 
 ## Build
 
+The Simplified Chinese wizard uses the bundled [ChineseSimplified.isl](https://github.com/kira-96/Inno-Setup-Chinese-Simplified-Translation)
+([MIT license](ChineseSimplified.LICENSE)). Keep the script and language file in UTF-8 with BOM.
+
 Needed on the build machine only:
 
 - Rust with the `x86_64-pc-windows-msvc` target (already the default here).
-- Inno Setup 6. `ISCC.exe` is found in `INNO_SETUP_DIR`, on `PATH`, or in the
+- Inno Setup 6.5 or later in the 6.x series. `ISCC.exe` is found in `INNO_SETUP_DIR`, on `PATH`, or in the
   usual per-user and machine install folders.
 
 ```powershell

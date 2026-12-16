@@ -73,6 +73,7 @@ dependencies = [
 name = "ambient-pomodoro"
 version = "1.0.0"
 dependencies = [
+ "ab_glyph",
  "cpal",
  "eframe",
  "egui",
