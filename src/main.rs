@@ -43,7 +43,10 @@ fn main() -> eframe::Result<()> {
         unsafe {
             MessageBoxW(
                 None,
-                PCWSTR(wide("Ambient Pomodoro is already running.\nLook for its icon in the system tray and the timer in the corner of your screen.").as_ptr()),
+                PCWSTR(
+                    wide("Ambient Pomodoro 已在运行。\n请查看系统托盘中的图标或屏幕角落的计时器。")
+                        .as_ptr(),
+                ),
                 PCWSTR(wide("Ambient Pomodoro").as_ptr()),
                 MB_OK | MB_ICONINFORMATION,
             );

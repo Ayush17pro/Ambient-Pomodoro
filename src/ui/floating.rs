@@ -37,6 +37,7 @@ pub struct FloatingModel<'a> {
     pub time: String,
     pub progress: f32,
     pub running: bool,
+    pub toggle_tip: &'static str,
     pub ambience_playing: bool,
     pub status: &'a str,
 }
@@ -162,14 +163,14 @@ fn expanded(ui: &mut egui::Ui, m: &FloatingModel, actions: &mut Vec<FloatingActi
         },
         amb_tint,
         if m.ambience_playing {
-            "Turn ambience off"
+            "关闭环境音"
         } else {
-            "Turn ambience on"
+            "开启环境音"
         },
     ) {
         actions.push(FloatingAction::ToggleAmbience);
     }
-    if shortcut(ui, p, gear_rect, "gear", Icon::Gear, p.text_dim, "Settings") {
+    if shortcut(ui, p, gear_rect, "gear", Icon::Gear, p.text_dim, "设置") {
         actions.push(FloatingAction::OpenSettings);
     }
     if shortcut(
@@ -179,7 +180,7 @@ fn expanded(ui: &mut egui::Ui, m: &FloatingModel, actions: &mut Vec<FloatingActi
         "quit",
         Icon::Close,
         p.text_dim,
-        "Quit Ambient Pomodoro",
+        "退出 Ambient Pomodoro",
     ) {
         actions.push(FloatingAction::Quit);
     }
@@ -240,7 +241,9 @@ fn expanded(ui: &mut egui::Ui, m: &FloatingModel, actions: &mut Vec<FloatingActi
         vec2(side, side),
     );
 
-    let play = ui.interact(play_rect, ui.id().with("play"), Sense::click());
+    let play = ui
+        .interact(play_rect, ui.id().with("play"), Sense::click())
+        .on_hover_text(m.toggle_tip);
     {
         let hovered = play.hovered();
         let down = play.is_pointer_button_down_on();
@@ -274,15 +277,10 @@ fn expanded(ui: &mut egui::Ui, m: &FloatingModel, actions: &mut Vec<FloatingActi
         (
             reset_rect,
             Icon::Reset,
-            "Reset session",
+            "重置当前计时",
             FloatingAction::Reset,
         ),
-        (
-            skip_rect,
-            Icon::Skip,
-            "Skip to next session",
-            FloatingAction::Skip,
-        ),
+        (skip_rect, Icon::Skip, "跳到下一阶段", FloatingAction::Skip),
     ] {
         let resp = ui
             .interact(rect, ui.id().with(tip), Sense::click())
@@ -376,7 +374,9 @@ fn capsule(ui: &mut egui::Ui, m: &FloatingModel, actions: &mut Vec<FloatingActio
     let button_d = (card.height() - 18.0).clamp(28.0, 44.0);
     let button_center = pos2(card.left() + 10.0 + button_d * 0.5, card.center().y);
     let button_rect = Rect::from_center_size(button_center, vec2(button_d, button_d));
-    let toggle = ui.interact(button_rect, ui.id().with("capsule-toggle"), Sense::click());
+    let toggle = ui
+        .interact(button_rect, ui.id().with("capsule-toggle"), Sense::click())
+        .on_hover_text(m.toggle_tip);
     let hovered = toggle.hovered();
     let base = if hovered { button_hi } else { button };
     painter.circle_filled(

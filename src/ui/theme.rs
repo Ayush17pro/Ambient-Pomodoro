@@ -171,7 +171,38 @@ pub fn install_fonts(ctx: &Context) {
         vec![FONT_SEMIBOLD.to_owned(), FONT_MEDIUM.to_owned()],
     );
 
+    // The named Inter weights also have independent fallback chains.
+    if let Some(data) = chinese_font() {
+        let name = "windows-zh-cn";
+        fonts.font_data.insert(name.into(), data);
+        for family in fonts.families.values_mut() {
+            family.push(name.into());
+        }
+    }
+
     ctx.set_fonts(fonts);
+}
+
+fn chinese_font() -> Option<FontData> {
+    use ab_glyph::{Font, FontRef};
+
+    let dir = std::path::PathBuf::from(
+        std::env::var_os("WINDIR").unwrap_or_else(|| r"C:\Windows".into()),
+    )
+    .join("Fonts");
+
+    for file in ["msyh.ttc", "msyh.ttf", "simhei.ttf", "simsun.ttc"] {
+        let Ok(bytes) = std::fs::read(dir.join(file)) else {
+            continue;
+        };
+        // Check face zero (also egui's default for TTC) before handing it to egui.
+        if let Ok(font) = FontRef::try_from_slice(&bytes) {
+            if font.glyph_id('中').0 != 0 {
+                return Some(FontData::from_owned(bytes));
+            }
+        }
+    }
+    None
 }
 
 pub fn apply_style(ctx: &Context, p: &Palette) {

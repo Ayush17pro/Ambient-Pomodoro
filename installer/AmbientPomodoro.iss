@@ -1,4 +1,4 @@
-; Ambient Pomodoro 1.0 — Inno Setup script.
+﻿; Ambient Pomodoro 1.0 — Inno Setup script.
 ;
 ; Per-user install, no administrator rights, no services, no startup entry.
 ; The application embeds its audio, fonts and icon, so the install is one EXE
@@ -36,10 +36,10 @@ AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 VersionInfoVersion={#MyAppFullVersion}.0
 VersionInfoCompany={#MyAppPublisher}
-VersionInfoDescription={#MyAppName} Setup
+VersionInfoDescription={#MyAppName} 安装程序
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppFullVersion}
-VersionInfoCopyright=MIT Licence
+VersionInfoCopyright=MIT 许可证
 
 ; Per-user install in the user's own profile: no elevation, no system folders.
 DefaultDirName={localappdata}\Programs\Ambient Pomodoro
@@ -73,25 +73,26 @@ SolidCompression=yes
 LZMANumBlockThreads=2
 
 [Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "chinesesimplified"; MessagesFile: "ChineseSimplified.isl"
 
 [Messages]
-WelcomeLabel2=This will install [name/ver] on your computer.%n%nA minimalist Pomodoro timer with an offline ambient sound mixer.%n%nYour settings are stored separately and are not changed by Setup.
-SetupAppRunningError=Setup has found that Ambient Pomodoro is running.%n%nClose the app first: right-click its tray icon, then choose Quit. Click OK to try again, or Cancel to stop Setup.
+WelcomeLabel2=即将在你的电脑上安装 [name/ver]。%n%n一款简洁的番茄计时器，支持离线混合播放环境音。%n%n设置单独保存，安装不会更改你的设置。
+SetupAppRunningError=Ambient Pomodoro 正在运行。%n%n请右键单击系统托盘图标，选择“退出”。然后单击“确定”重试，或单击“取消”停止安装。
 
 [Files]
+Source: "ChineseSimplified.LICENSE"; DestDir: "{app}"; DestName: "ChineseSimplified.LICENSE.txt"; Flags: ignoreversion
 Source: "{#AppExePath}"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\ASSET_LICENSES.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 ; Start Menu entry, always created. WorkingDir points at the install folder.
-Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Comment: "A minimalist Pomodoro timer with an offline ambient sound mixer"
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Comment: "一款简洁的番茄计时器，支持离线混合播放环境音"
 ; Desktop entry, only if the user ticks the box on the Shortcuts page.
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Comment: "A minimalist Pomodoro timer with an offline ambient sound mixer"; Check: WantsDesktopShortcut
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Comment: "一款简洁的番茄计时器，支持离线混合播放环境音"; Check: WantsDesktopShortcut
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "启动 {#MyAppName}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 ; Remove anything Setup itself did not copy, such as a stray log file.
@@ -104,11 +105,11 @@ var
 procedure InitializeWizard;
 begin
   ShortcutsPage := CreateInputOptionPage(wpSelectDir,
-    'Shortcuts',
-    'Choose the shortcuts Setup will create',
-    'Setup always adds Ambient Pomodoro to the Start Menu. You can also put a shortcut on your desktop.',
+    '快捷方式',
+    '选择要创建的快捷方式',
+    '安装程序会将 Ambient Pomodoro 添加到开始菜单。你还可以选择在桌面上创建快捷方式。',
     True, False);
-  ShortcutsPage.Add('Create a desktop shortcut');
+  ShortcutsPage.Add('创建桌面快捷方式');
   ShortcutsPage.Values[0] := True;
 end;
 
@@ -136,9 +137,9 @@ begin
     ConfigDir := ExpandConstant('{localappdata}\AmbientPomodoro');
     if DirExists(ConfigDir) then
     begin
-      if MsgBox('Also remove my settings and preferences?' + #13#10 + #13#10 +
-                'Choose No to keep them for a future installation.' + #13#10 +
-                'They are stored in:' + #13#10 + ConfigDir,
+      if MsgBox('是否同时删除个人设置？' + #13#10 + #13#10 +
+                '选择“否”可保留设置，供下次安装时使用。' + #13#10 +
+                '设置保存在以下目录：' + #13#10 + ConfigDir,
                 mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
         DelTree(ConfigDir, True, True, True);
     end;
